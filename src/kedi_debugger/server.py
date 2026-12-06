@@ -106,9 +106,12 @@ def validate_launch(arguments: dict[str, Any]) -> tuple[dict[str, Any], dict[str
         raise ValueError("env must map valid environment names to strings or null")
     if "stopOnEntry" in config and type(config["stopOnEntry"]) is not bool:
         raise ValueError("stopOnEntry must be a boolean")
-    for key in ("adapter", "model"):
+    for key in ("adapter", "agent", "model"):
         if key in config and (not isinstance(config[key], str) or not config[key]):
             raise ValueError(f"{key} must be a nonempty string")
+    if "adapter" in config and "agent" in config:
+        # ``adapter`` runs model calls in direct mode, ``agent`` in agent mode (#172).
+        raise ValueError("adapter and agent are mutually exclusive")
     config.update(program=str(path), cwd=str(directory if cwd is not None else path.parent))
     config["args"] = args
     return config, launch_environment(Path(config["cwd"]), env)

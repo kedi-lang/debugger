@@ -62,7 +62,8 @@ take priority over `.env` values. Strings override values; null removes a
 variable even if `.env` defines it; an empty string remains an empty value.
 Dotenv quoting, multiline values, and `${NAME}` interpolation are supported.
 Explicit launch `adapter`/`agent`/`model` fields take priority over environment
-defaults; `agent` wins over `adapter`.
+defaults. Setting both `agent` and `adapter` (in the launch fields, or both
+variables in the environment) fails the launch.
 Missing `.env` files are optional; unreadable or invalid files fail launch without
 printing their contents. The supervisor's own environment is never mutated.
 

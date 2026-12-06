@@ -11,6 +11,24 @@ from typing import Any
 from .protocol import read_message, write_message
 
 
+def _selection(config: dict[str, Any]) -> tuple[str, str]:
+    """The adapter name and its mode: the launch fields first, then the environment. ``agent``
+    runs model calls in agent mode, ``adapter`` in direct mode (#172); a source setting both is
+    refused."""
+
+    for agent, adapter, source in (
+        (config.get("agent"), config.get("adapter"), "The launch fields agent and adapter"),
+        (os.getenv("KEDI_AGENT"), os.getenv("KEDI_ADAPTER"), "KEDI_AGENT and KEDI_ADAPTER"),
+    ):
+        if agent and adapter:
+            raise SystemExit(f"{source} are mutually exclusive")
+        if agent:
+            return agent, "agent"
+        if adapter:
+            return adapter, "direct"
+    return "pydantic", "direct"
+
+
 def main() -> None:
     # Reserve private protocol handles before importing or executing project code.
     reader = os.fdopen(os.dup(sys.stdin.fileno()), "rb", buffering=0)
@@ -46,15 +64,12 @@ def main() -> None:
             from kedi.utils import parse_args
 
             try:
-                # ``agent`` runs model calls in agent mode, ``adapter`` in direct mode (#172).
-                agent = active.config.get("agent") or os.getenv("KEDI_AGENT")
+                adapter, mode = _selection(active.config)
                 with observe_execution(active):
                     code, output = run_program_cli(
                         active.config["program"],
-                        adapter=agent
-                        or active.config.get("adapter")
-                        or os.getenv("KEDI_ADAPTER", "pydantic"),
-                        mode="agent" if agent else "direct",
+                        adapter=adapter,
+                        mode=mode,
                         model=(
                             active.config.get("model")
                             or os.getenv("KEDI_ADAPTER_MODEL")
