@@ -46,11 +46,15 @@ def main() -> None:
             from kedi.utils import parse_args
 
             try:
+                # ``agent`` runs model calls in agent mode, ``adapter`` in direct mode (#172).
+                agent = active.config.get("agent") or os.getenv("KEDI_AGENT")
                 with observe_execution(active):
                     code, output = run_program_cli(
                         active.config["program"],
-                        adapter=active.config.get("adapter")
+                        adapter=agent
+                        or active.config.get("adapter")
                         or os.getenv("KEDI_ADAPTER", "pydantic"),
+                        mode="agent" if agent else "direct",
                         model=(
                             active.config.get("model")
                             or os.getenv("KEDI_ADAPTER_MODEL")

@@ -49,19 +49,20 @@ editor, not an interactive terminal: stdin/stdout carry DAP frames.
 }
 ```
 
-`adapter` and `model` optionally select the existing CLI runtime defaults;
-program/profile directives still follow normal Kedi rules. Before starting the
+`adapter` (direct mode), `agent` (agent mode) and `model` optionally select the
+CLI runtime defaults; program/profile directives still follow normal Kedi rules. Before starting the
 worker or importing Kedi, the debugger finds the nearest `.env` starting at
 `cwd` and searching its parents. Without `cwd`, it starts at the program's
 directory. It loads one file, not a merge of every parent file. API keys and
-`KEDI_ADAPTER`, `KEDI_ADAPTER_MODEL`, and `MODEL_NAME` are available before model
-selection, including when the editor was opened outside a terminal.
+`KEDI_ADAPTER`, `KEDI_AGENT`, `KEDI_ADAPTER_MODEL`, and `MODEL_NAME` are available
+before model selection, including when the editor was opened outside a terminal.
 
 Launch `env` entries take priority over inherited environment variables, which
 take priority over `.env` values. Strings override values; null removes a
 variable even if `.env` defines it; an empty string remains an empty value.
 Dotenv quoting, multiline values, and `${NAME}` interpolation are supported.
-Explicit launch `adapter`/`model` fields take priority over environment defaults.
+Explicit launch `adapter`/`agent`/`model` fields take priority over environment
+defaults; `agent` wins over `adapter`.
 Missing `.env` files are optional; unreadable or invalid files fail launch without
 printing their contents. The supervisor's own environment is never mutated.
 
