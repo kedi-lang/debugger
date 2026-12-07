@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "kedi-debugger"
-version = "0.1.2"
+version = "0.1.3"
 description = "Optional stdio Debug Adapter Protocol backend for Kedi"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -17,7 +17,7 @@ authors = [
     {email = "mert@kedi-lang.org"},
     {email = "yigit@neurograph.net"},
 ]
-dependencies = ["kedi>=0.1.1,<0.2", "python-dotenv>=1.2.2,<2"]
+dependencies = ["kedi>=0.1.1,<0.3", "python-dotenv>=1.2.2,<2"]
 
 [project.scripts]
 kedi-debugger = "kedi_debugger.__main__:main"
